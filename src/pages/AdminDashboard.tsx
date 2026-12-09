@@ -91,12 +91,50 @@ export function AdminDashboard() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [aiText, setAiText] = useState('');
-  const [aiLoading] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
 
   const duplicates = findPossibleDuplicates(form.title, form.start_date, hackathons, editingId);
 
   const handleAiAutofill = async () => {
-    setError('AI Auto-fill will be enabled in Phase 4 (Firebase AI Logic).');
+    if (!aiText.trim()) return;
+    setAiLoading(true);
+    setError(null);
+    try {
+      const resp = await fetch('/api/ai/autofill', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: aiText }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'AI Auto-fill failed');
+      const f = data.fields || {};
+      setForm((prev) => ({
+        ...prev,
+        title: f.title || prev.title,
+        organizer: f.organizer || prev.organizer,
+        college_or_company: f.college_or_company || prev.college_or_company,
+        description: f.description || prev.description,
+        region: f.region === 'National' ? 'National' : f.region === 'Karnataka' ? 'Karnataka' : prev.region,
+        mode: f.mode === 'online' || f.mode === 'offline' || f.mode === 'hybrid' ? f.mode : prev.mode,
+        city: f.city || prev.city,
+        venue: f.venue || prev.venue,
+        maps_link: f.maps_link || prev.maps_link,
+        registration_link: f.registration_link || prev.registration_link,
+        registration_fee: typeof f.registration_fee === 'number' ? f.registration_fee : prev.registration_fee,
+        prize_pool: f.prize_pool || prev.prize_pool,
+        team_size: f.team_size || prev.team_size,
+        eligibility: f.eligibility || prev.eligibility,
+        tags: Array.isArray(f.tags) ? f.tags.join(', ') : f.tags || prev.tags,
+        start_date: f.start_date || prev.start_date,
+        end_date: f.end_date || prev.end_date,
+        registration_deadline: f.registration_deadline || prev.registration_deadline,
+        contact_details: f.contact_details || prev.contact_details,
+      }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'AI Auto-fill failed');
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const loadHackathons = async () => {
