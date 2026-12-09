@@ -468,9 +468,8 @@ export function AdminDashboard() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs text-slate-300 mb-1">Description *</label>
+                  <label className="block text-xs text-slate-300 mb-1">Description</label>
                   <textarea
-                    required
                     rows={3}
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -634,9 +633,8 @@ export function AdminDashboard() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs text-slate-300 mb-1">Contact Details *</label>
+                  <label className="block text-xs text-slate-300 mb-1">Contact Details</label>
                   <input
-                    required
                     value={form.contact_details}
                     onChange={(e) => setForm({ ...form, contact_details: e.target.value })}
                     placeholder="email@college.edu.in | +91 98765 43210"
