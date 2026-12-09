@@ -18,6 +18,7 @@ const KARNATAKA_CITIES = ['All', 'Bengaluru', 'Mysuru', 'Mangaluru', 'Hubballi',
 export function StudentHome() {
   const { profile, signOut } = useAuth();
   const { lang, setLang, t } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const [hackathons, setHackathons] = useState<Hackathon[]>([]);
   const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -118,6 +119,15 @@ export function StudentHome() {
           </Link>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle dark/light mode"
+              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300"
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-indigo-400" />}
+            </button>
+
             <select
               value={lang}
               onChange={(e) => setLang(e.target.value as Lang)}
@@ -224,6 +234,15 @@ export function StudentHome() {
           </select>
 
           <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle dark/light mode"
+              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300"
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-indigo-400" />}
+            </button>
+
             <select
               value={feeFilter}
               onChange={(e) => setFeeFilter(e.target.value as 'all' | 'free' | 'paid')}
@@ -233,6 +252,15 @@ export function StudentHome() {
               <option value="free">Free</option>
               <option value="paid">Paid</option>
             </select>
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle dark/light mode"
+              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300"
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-indigo-400" />}
+            </button>
+
             <select
               value={tagFilter}
               onChange={(e) => setTagFilter(e.target.value)}
