@@ -32,6 +32,10 @@ Student Question: ${question}`;
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
     });
     if (!resp.ok) {
+      if (resp.status === 503 || resp.status === 429) {
+        res.status(resp.status).json({ error: 'HackFinder AI is busy right now. Please try again in a few seconds!' });
+        return;
+      }
       const errText = await resp.text();
       res.status(502).json({ error: `Gemini API error (${resp.status}): ${errText.slice(0, 150)}` });
       return;
