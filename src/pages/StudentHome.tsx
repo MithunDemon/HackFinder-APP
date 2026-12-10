@@ -295,7 +295,7 @@ export function StudentHome() {
       </main>
 
       <Footer />
-      <AiChatbot />
+      <AiChatbot hackathons={activeHackathons} />
       <BottomNav />
     </div>
   );

@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { Bot, Send, Sparkles, X } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import type { Hackathon } from '../types/database';
 
 interface Message {
   role: 'user' | 'assistant';
   text: string;
 }
 
-export function AiChatbot() {
+export function AiChatbot({ hackathons = [] }: { hackathons?: Hackathon[] }) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([
@@ -30,7 +31,22 @@ export function AiChatbot() {
     try {
       const data = await apiFetch<{ answer: string }>('/api/ai/chat', {
         method: 'POST',
-        body: JSON.stringify({ question: q }),
+        body: JSON.stringify({
+          question: q,
+          hackathons: hackathons.map((h) => ({
+            title: h.title,
+            organizer: h.organizer,
+            college_or_company: h.college_or_company,
+            region: h.region,
+            mode: h.mode,
+            city: h.city,
+            registration_fee: h.registration_fee,
+            prize_pool: h.prize_pool,
+            start_date: h.start_date,
+            registration_deadline: h.registration_deadline,
+            tags: h.tags,
+          })),
+        }),
       });
       setMessages((prev) => [...prev, { role: 'assistant', text: data.answer }]);
     } catch (err) {
