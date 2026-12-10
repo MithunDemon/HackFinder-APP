@@ -437,21 +437,21 @@ app.post('/api/ai/chat', requireAuth, async (req: AuthRequest, res: Response) =>
     res.status(429).json({ error: 'Too many questions! Please wait a minute and try again.' });
     return;
   }
-  const { question } = req.body as { question?: string };
+  const { question, hackathons } = req.body as { question?: string; hackathons?: unknown[] };
   if (!question?.trim()) {
     res.status(400).json({ error: 'Please enter a question.' });
     return;
   }
 
-  const rows = db
-    .prepare("SELECT title, organizer, college_or_company, region, mode, city, registration_fee, prize_pool, start_date, registration_deadline, tags FROM hackathons WHERE status = 'published'")
-    .all() as Record<string, unknown>[];
+  let contextData = hackathons;
+  if (!Array.isArray(contextData) || contextData.length === 0) {
+    const rows = db
+      .prepare("SELECT title, organizer, college_or_company, region, mode, city, registration_fee, prize_pool, start_date, registration_deadline, tags FROM hackathons WHERE status = 'published'")
+      .all() as Record<string, unknown>[];
+    contextData = rows.map((r) => ({ ...r, tags: JSON.parse((r.tags as string) || '[]') }));
+  }
 
-  const context = JSON.stringify(
-    rows.map((r) => ({ ...r, tags: JSON.parse((r.tags as string) || '[]') })),
-    null,
-    2
-  );
+  const context = JSON.stringify(contextData, null, 2);
 
   const prompt = `You are HackFinder Karnataka's helpful assistant. Answer the student's question using ONLY the published hackathons JSON below. If nothing matches, say so clearly. Keep your answer concise and friendly.
 
